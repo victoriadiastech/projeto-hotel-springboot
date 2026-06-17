@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Reservas - Hotel & Pousada</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="topbar">
+    <a class="brand" th:href="@{/dashboard}">
+        <img th:src="@{/img/logo.png}" alt="Logo">
+        <span>Painel de Controle</span>
+    </a>
+    <nav>
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/hospedes}">Hóspedes</a>
+        <a th:href="@{/categorias}">Categorias</a>
+        <a th:href="@{/quartos}">Quartos</a>
+        <a th:href="@{/reservas}">Reservas</a>
+        <a th:href="@{/relatorios/reservas}">Relatórios</a>
+        <a class="sair-link" th:href="@{/logout}">Sair</a>
+    </nav>
+</div>
+
+<div class="container relatorio-container">
+    <div class="page-header no-print relatorio-page-header">
+        <div>
+            <h1>Relatório de Reservas</h1>
+        </div>
+        <div class="relatorio-header-actions">
+            <button class="btn btn-imprimir" type="button" onclick="window.print()">Imprimir Relatório</button>
+            <a class="btn btn-danger"
+               th:href="@{/relatorios/reservas/pdf(dataInicio=${dataInicio}, dataFim=${dataFim}, status=${statusSelecionado})}">Gerar PDF</a>
+        </div>
+    </div>
+
+    <div class="card no-print relatorio-filtro-card">
+        <form th:action="@{/relatorios/reservas}" method="get">
+            <div class="relatorio-filtros-grid">
+                <div>
+                    <label>Data inicial:</label>
+                    <input type="date" name="dataInicio" th:value="${dataInicio}">
+                </div>
+                <div>
+                    <label>Data final:</label>
+                    <input type="date" name="dataFim" th:value="${dataFim}">
+                </div>
+                <div>
+                    <label>Status:</label>
+                    <select name="status">
+                        <option value="">Todos</option>
+                        <option th:each="s : ${statusReserva}"
+                                th:value="${s}"
+                                th:text="${s.descricao}"
+                                th:selected="${statusSelecionado == s}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="actions relatorio-filtro-actions">
+                <button class="btn btn-primary" type="submit">Buscar</button>
+                <a class="btn btn-secondary" th:href="@{/relatorios/reservas}">Limpar</a>
+            </div>
+        </form>
+    </div>
+
+  <header class="relatorio-cabecalho-print print-only">
+    <h1>Hotel &amp; Pousada</h1>
+    <h2>Relatório de Reservas</h2>
+    <p>
+        <strong>Emitido em:</strong>
+        <span th:text="${dataEmissao}">16/06/2026</span>
+        <span th:text="${horaEmissao}">17:14:00</span>
+    </p>
+    <p>
+        <strong>Período:</strong>
+        <span th:text="${periodoRelatorio}">Todos até Todos</span>
+    </p>
+    <p>
+        <strong>Status:</strong>
+        <span th:text="${filtroStatus}">Todos</span>
+    </p>
+</header>
+
+<div class="relatorio-linha print-only"></div>
+
+        <div class="relatorio-linha"></div>
+
+        <div class="relatorio-indicadores">
+            <div class="relatorio-indicador">
+                <span>Total de Reservas</span>
+                <strong th:text="${totalReservas}">0</strong>
+            </div>
+            <div class="relatorio-indicador">
+                <span>Finalizadas</span>
+                <strong th:text="${totalFinalizadas}">0</strong>
+            </div>
+            <div class="relatorio-indicador">
+                <span>Canceladas</span>
+                <strong th:text="${totalCanceladas}">0</strong>
+            </div>
+            <div class="relatorio-indicador">
+                <span>Receita Estimada</span>
+                <strong th:text="${receitaEstimativa}">R$ 0,00</strong>
+            </div>
+        </div>
+
+        <div class="relatorio-tabela-wrap">
+            <table class="relatorio-tabela">
+                <thead>
+                <tr>
+                    <th>Hóspede</th>
+                    <th>Quarto</th>
+                    <th>Entrada</th>
+                    <th>Saída</th>
+                    <th>Status</th>
+                    <th>Pagamento</th>
+                    <th>Parcelas</th>
+                    <th>Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reservas}">
+                    <td th:text="${r.hospede.nomeCompleto}">Hóspede</td>
+                    <td th:text="${r.quarto.numero + ' - ' + r.quarto.descricao}">101 - Quarto</td>
+                    <td th:text="${#temporals.format(r.dataEntrada, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td th:text="${#temporals.format(r.dataSaida, 'dd/MM/yyyy')}">02/01/2026</td>
+                    <td>
+                        <span th:class="${'badge status-' + r.status.name().toLowerCase()}" th:text="${r.status.descricao}">Status</span>
+                    </td>
+                    <td th:text="${r.formaPagamento.nome}">PIX</td>
+                    <td th:text="${r.parcelas == null ? '1x' : r.parcelas + 'x'}">1x</td>
+                    <td th:text="${#numbers.formatCurrency(r.valorTotal)}">R$ 0,00</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reservas)}"><td class="empty-row" colspan="8">Nenhuma reserva encontrada.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

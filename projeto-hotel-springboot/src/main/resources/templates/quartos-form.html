@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastro de Quarto - Hotel & Pousada</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+  </head>
+  <body>
+    <div class="topbar">
+      <a class="brand" th:href="@{/dashboard}">
+        <img th:src="@{/img/logo.png}" alt="Logo" />
+        <span>Painel de Controle</span>
+      </a>
+      <nav>
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/hospedes}">Hóspedes</a>
+        <a th:href="@{/categorias}">Categorias</a>
+        <a th:href="@{/quartos}">Quartos</a>
+        <a th:href="@{/reservas}">Reservas</a>
+        <a th:href="@{/relatorios/reservas}">Relatórios</a>
+        <a class="sair-link" th:href="@{/logout}">Sair</a>
+      </nav>
+    </div>
+    <div class="container">
+      <div th:if="${erro}" class="error" th:text="${erro}"></div>
+      <div
+        th:if="${sucesso}"
+        class="success-message"
+        th:text="${sucesso}"
+      ></div>
+
+      <div class="page-header">
+        <div>
+          <h1
+            th:text="${quarto.id == null ? 'Cadastrar quarto' : 'Editar quarto'}"
+          >
+            Cadastrar Quarto
+          </h1>
+        </div>
+      </div>
+      <div class="card">
+        <form th:action="@{/quartos/salvar}" method="post">
+          <input type="hidden" name="id" th:value="${quarto.id}" />
+          <div class="form-grid">
+            <div>
+              <label>Número</label
+              ><input name="numero" th:value="${quarto.numero}" required />
+            </div>
+            <div>
+              <label>Descrição</label
+              ><input name="descricao" th:value="${quarto.descricao}" />
+            </div>
+            <div>
+              <label>Categoria</label>
+              <select name="categoriaId" required>
+                <option value="">Selecione</option>
+                <option
+                  th:each="c : ${categorias}"
+                  th:value="${c.id}"
+                  th:text="${c.descricao}"
+                  th:selected="${quarto.categoria != null and quarto.categoria.id == c.id}"
+                ></option>
+              </select>
+            </div>
+            <div>
+              <label>Status</label>
+              <select name="status" required>
+                <option
+                  th:each="s : ${statusQuarto}"
+                  th:value="${s}"
+                  th:text="${s.descricao}"
+                  th:selected="${quarto.status == s}"
+                ></option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-success" type="submit">Salvar</button
+            ><a class="btn btn-secondary" th:href="@{/quartos}">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script th:src="@{/js/app.js}"></script>
+  </body>
+</html>

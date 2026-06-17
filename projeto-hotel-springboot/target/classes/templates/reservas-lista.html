@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reservas - Hotel & Pousada</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+  </head>
+  <body>
+    <div class="topbar">
+      <a class="brand" th:href="@{/dashboard}">
+        <img th:src="@{/img/logo.png}" alt="Logo" />
+        <span>Painel de Controle</span>
+      </a>
+      <nav>
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/hospedes}">Hóspedes</a>
+        <a th:href="@{/categorias}">Categorias</a>
+        <a th:href="@{/quartos}">Quartos</a>
+        <a th:href="@{/reservas}">Reservas</a>
+        <a th:href="@{/relatorios/reservas}">Relatórios</a>
+        <a class="sair-link" th:href="@{/logout}">Sair</a>
+      </nav>
+    </div>
+    <div class="container">
+      <div th:if="${erro}" class="error" th:text="${erro}"></div>
+      <div
+        th:if="${sucesso}"
+        class="success-message"
+        th:text="${sucesso}"
+      ></div>
+
+      <div class="page-header">
+        <div>
+          <h1>Lista de Reservas</h1>
+        </div>
+        <a class="btn btn-primary" th:href="@{/reservas/nova}">Nova reserva</a>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Hóspede</th>
+              <th>Quarto</th>
+              <th>Entrada</th>
+              <th>Saída</th>
+              <th>Diárias</th>
+              <th>Total</th>
+              <th>Pagamento</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="r : ${reservas}">
+              <td th:text="${r.id}">1</td>
+              <td th:text="${r.hospede.nomeCompleto}">Hóspede</td>
+              <td th:text="${r.quarto.numero}">101</td>
+              <td th:text="${#temporals.format(r.dataEntrada, 'dd/MM/yyyy')}">
+                01/01/2026
+              </td>
+              <td th:text="${#temporals.format(r.dataSaida, 'dd/MM/yyyy')}">
+                02/01/2026
+              </td>
+              <td th:text="${r.quantidadeDiarias}">1</td>
+              <td th:text="${#numbers.formatCurrency(r.valorTotal)}">
+                R$ 0,00
+              </td>
+              <td th:text="${r.formaPagamento.nome}">PIX</td>
+              <td>
+                <span
+                  th:class="${'badge status-' + r.status.name().toLowerCase()}"
+                  th:text="${r.status.descricao}"
+                  >Status</span
+                >
+              </td>
+              <td>
+                <a
+                  class="btn btn-warning"
+                  th:href="@{/reservas/editar/{id}(id=${r.id})}"
+                  >Editar</a
+                >
+                <a
+                  class="btn btn-success"
+                  th:href="@{/reservas/checkin/{id}(id=${r.id})}"
+                  th:if="${r.status.name() == 'PENDENTE' or r.status.name() == 'CONFIRMADA'}"
+                  >Check-in</a
+                >
+                <a
+                  class="btn btn-primary"
+                  th:href="@{/reservas/checkout/{id}(id=${r.id})}"
+                  th:if="${r.status.name() == 'CHECKIN'}"
+                  >Check-out</a
+                >
+                <a
+                  class="btn btn-secondary"
+                  th:href="@{/reservas/cancelar/{id}(id=${r.id})}"
+                  th:if="${r.status.name() != 'CHECKOUT' and r.status.name() != 'CANCELADA'}"
+                  >Cancelar</a
+                >
+                <a
+                  class="btn btn-danger"
+                  th:href="@{/reservas/excluir/{id}(id=${r.id})}"
+                  onclick="return confirm('Deseja excluir esta reserva?');"
+                  >Excluir</a
+                >
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reservas)}">
+              <td class="empty-row" colspan="10">
+                Nenhuma reserva cadastrada.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <script th:src="@{/js/app.js}"></script>
+  </body>
+</html>
